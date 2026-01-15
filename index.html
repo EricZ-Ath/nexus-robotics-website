@@ -1,0 +1,2078 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nexus Robotics | Embodied AI Control Solutions</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-blue: #0066ff;
+            --dark-blue: #0047b3;
+            --accent-teal: #00c2c7;
+            --dark-color: #0a0a14;
+            --medium-gray: #5a5a6e;
+            --light-gray: #f7f9fc;
+            --white: #ffffff;
+            --shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            --shadow-heavy: 0 20px 50px rgba(0, 0, 0, 0.12);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --border-radius: 16px;
+            --gradient-primary: linear-gradient(135deg, #0066ff 0%, #00c2c7 100%);
+            --gradient-dark: linear-gradient(135deg, #0047b3 0%, #0066ff 100%);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            line-height: 1.6;
+            color: var(--dark-color);
+            background-color: var(--white);
+            overflow-x: hidden;
+        }
+
+        body.chinese {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* 头部导航 */
+        header {
+            background-color: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(20px);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.05);
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            transition: var(--transition);
+            border-bottom: 1px solid rgba(0, 0, 0, 0.03);
+        }
+
+        .header-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 24px;
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+        }
+
+        .logo-symbol {
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--gradient-primary);
+            border-radius: 14px;
+            color: white;
+            font-size: 24px;
+            font-weight: 800;
+            box-shadow: 0 8px 20px rgba(0, 102, 255, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .logo-symbol::after {
+            content: '';
+            position: absolute;
+            top: -5px;
+            left: -5px;
+            right: -5px;
+            bottom: -5px;
+            background: linear-gradient(45deg, transparent 30%, rgba(255,255,255,0.3) 50%, transparent 70%);
+            transform: translateX(-100%);
+            transition: transform 0.6s;
+        }
+
+        .logo-container:hover .logo-symbol::after {
+            transform: translateX(100%);
+        }
+
+        .logo-text {
+            display: flex;
+            flex-direction: column;
+            line-height: 1.2;
+        }
+
+        .logo-main {
+            font-family: 'Manrope', sans-serif;
+            font-size: 26px;
+            font-weight: 800;
+            color: var(--dark-color);
+            letter-spacing: -0.5px;
+        }
+
+        .logo-sub {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--primary-blue);
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            margin-top: 2px;
+        }
+
+        .nav-container {
+            display: flex;
+            align-items: center;
+            gap: 40px;
+        }
+
+        .nav-menu {
+            display: flex;
+            list-style: none;
+            gap: 40px;
+        }
+
+        .nav-menu li a {
+            text-decoration: none;
+            color: var(--dark-color);
+            font-weight: 600;
+            font-size: 15px;
+            transition: var(--transition);
+            position: relative;
+            padding: 8px 0;
+            letter-spacing: -0.2px;
+        }
+
+        .nav-menu li a::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 3px;
+            background: var(--gradient-primary);
+            border-radius: 3px;
+            transition: var(--transition);
+        }
+
+        .nav-menu li a:hover,
+        .nav-menu li a.active {
+            color: var(--primary-blue);
+        }
+
+        .nav-menu li a:hover::after,
+        .nav-menu li a.active::after {
+            width: 100%;
+        }
+
+        /* 语言切换按钮 - 只在桌面端显示，位于最右侧 */
+        .language-switcher.desktop {
+            display: flex;
+            background: rgba(0, 0, 0, 0.03);
+            border-radius: 50px;
+            padding: 4px;
+            gap: 2px;
+        }
+
+        .language-switcher.mobile {
+            display: none;
+        }
+
+        .lang-btn {
+            background: transparent;
+            border: none;
+            padding: 6px 16px;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: var(--transition);
+            color: var(--medium-gray);
+        }
+
+        .lang-btn.active {
+            background: var(--white);
+            color: var(--primary-blue);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        .lang-btn:not(.active):hover {
+            color: var(--primary-blue);
+        }
+
+        .mobile-menu-btn {
+            display: none;
+            font-size: 24px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--dark-color);
+        }
+
+        /* 英雄区域 */
+        .hero {
+            padding: 180px 0 140px;
+            background: var(--light-gray);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: -300px;
+            right: -200px;
+            width: 800px;
+            height: 800px;
+            background: radial-gradient(circle, rgba(0, 102, 255, 0.08) 0%, rgba(0, 102, 255, 0) 70%);
+            z-index: 0;
+        }
+
+        .hero::after {
+            content: '';
+            position: absolute;
+            bottom: -300px;
+            left: -200px;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(0, 194, 199, 0.08) 0%, rgba(0, 194, 199, 0) 70%);
+            z-index: 0;
+        }
+
+        .hero-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 80px;
+            align-items: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero-text {
+            max-width: 600px;
+        }
+
+        .hero-badge {
+            display: inline-block;
+            background: rgba(0, 102, 255, 0.1);
+            color: var(--primary-blue);
+            padding: 8px 16px;
+            border-radius: 50px;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 24px;
+            border: 1px solid rgba(0, 102, 255, 0.2);
+        }
+
+        .hero h1 {
+            font-family: 'Manrope', sans-serif;
+            font-size: 56px;
+            line-height: 1.1;
+            margin-bottom: 24px;
+            color: var(--dark-color);
+            font-weight: 800;
+            letter-spacing: -1px;
+        }
+
+        .hero h1 span {
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .hero p {
+            font-size: 18px;
+            color: var(--medium-gray);
+            margin-bottom: 32px;
+            max-width: 540px;
+        }
+
+        .hero-highlights {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            margin-bottom: 40px;
+        }
+
+        .highlight-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .highlight-icon {
+            color: var(--primary-blue);
+            font-size: 18px;
+            margin-top: 4px;
+        }
+
+        .highlight-text {
+            font-size: 16px;
+            color: var(--medium-gray);
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 60px;
+        }
+
+        .hero-stats {
+            display: flex;
+            gap: 48px;
+            border-top: 1px solid rgba(0, 0, 0, 0.05);
+            padding-top: 40px;
+        }
+
+        .stat-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .stat-number {
+            font-size: 42px;
+            font-weight: 800;
+            color: var(--primary-blue);
+            line-height: 1;
+            font-family: 'Manrope', sans-serif;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: var(--medium-gray);
+            margin-top: 8px;
+            font-weight: 500;
+            max-width: 120px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--gradient-primary);
+            color: white;
+            padding: 16px 36px;
+            border-radius: var(--border-radius);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 16px;
+            transition: var(--transition);
+            border: none;
+            cursor: pointer;
+            gap: 10px;
+            box-shadow: 0 8px 20px rgba(0, 102, 255, 0.2);
+        }
+
+        .btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0, 102, 255, 0.3);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid rgba(0, 102, 255, 0.2);
+            color: var(--primary-blue);
+            box-shadow: none;
+        }
+
+        .btn-outline:hover {
+            background: var(--primary-blue);
+            color: white;
+            border-color: var(--primary-blue);
+        }
+
+        /* 重新设计的简洁机器人Logo */
+        .robot-visualization {
+            position: relative;
+            height: 500px;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .robot-container {
+            position: relative;
+            width: 400px;
+            height: 400px;
+        }
+
+        .robot-circle {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 350px;
+            height: 350px;
+            border-radius: 50%;
+            background: var(--white);
+            box-shadow: 
+                inset 0 0 0 1px rgba(0, 102, 255, 0.1),
+                0 20px 60px rgba(0, 102, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .robot-logo {
+            width: 220px;
+            height: 220px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .robot-logo-circle {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            background: var(--gradient-primary);
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 15px 40px rgba(0, 102, 255, 0.3);
+        }
+
+        .robot-logo-inner {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 160px;
+            height: 160px;
+            border-radius: 50%;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* 新的简洁机器人图标设计 */
+        .minimal-robot {
+            width: 80px;
+            height: 80px;
+            position: relative;
+        }
+
+        .minimal-robot .head {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 40px;
+            height: 25px;
+            background: var(--dark-blue);
+            border-radius: 15px 15px 8px 8px;
+        }
+
+        .minimal-robot .body {
+            position: absolute;
+            top: 25px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 50px;
+            height: 35px;
+            background: var(--dark-blue);
+            border-radius: 12px;
+        }
+
+        .minimal-robot .eye {
+            position: absolute;
+            top: 8px;
+            width: 6px;
+            height: 6px;
+            background: white;
+            border-radius: 50%;
+        }
+
+        .minimal-robot .eye.left {
+            left: 12px;
+        }
+
+        .minimal-robot .eye.right {
+            right: 12px;
+        }
+
+        .minimal-robot .arm {
+            position: absolute;
+            width: 25px;
+            height: 6px;
+            background: var(--primary-blue);
+            border-radius: 3px;
+            top: 35px;
+        }
+
+        .minimal-robot .arm.left {
+            left: -20px;
+            transform: rotate(30deg);
+        }
+
+        .minimal-robot .arm.right {
+            right: -20px;
+            transform: rotate(-30deg);
+        }
+
+        .minimal-robot .connection {
+            position: absolute;
+            top: 60px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 30px;
+            height: 8px;
+            background: var(--accent-teal);
+            border-radius: 4px;
+        }
+
+        .floating-element {
+            position: absolute;
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            background: var(--white);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary-blue);
+            font-size: 24px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            animation: float 6s infinite ease-in-out;
+        }
+
+        .floating-element:nth-child(1) {
+            top: 20px;
+            left: 20px;
+            animation-delay: 0s;
+        }
+
+        .floating-element:nth-child(2) {
+            top: 20px;
+            right: 20px;
+            animation-delay: 1s;
+        }
+
+        .floating-element:nth-child(3) {
+            bottom: 20px;
+            left: 20px;
+            animation-delay: 2s;
+        }
+
+        .floating-element:nth-child(4) {
+            bottom: 20px;
+            right: 20px;
+            animation-delay: 3s;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        /* 通用区域样式 */
+        .section {
+            padding: 120px 0;
+        }
+
+        .section-title {
+            text-align: center;
+            margin-bottom: 80px;
+        }
+
+        .section-title h2 {
+            font-family: 'Manrope', sans-serif;
+            font-size: 48px;
+            color: var(--dark-color);
+            margin-bottom: 20px;
+            font-weight: 800;
+            position: relative;
+            display: inline-block;
+            letter-spacing: -1px;
+        }
+
+        .section-title h2::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 5px;
+            background: var(--gradient-primary);
+            border-radius: 5px;
+        }
+
+        .section-title p {
+            color: var(--medium-gray);
+            max-width: 700px;
+            margin: 0 auto;
+            font-size: 18px;
+        }
+
+        /* 重新设计的"关于我们"部分 */
+        .about-section {
+            background: var(--light-gray);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .about-section::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, rgba(0, 102, 255, 0.05) 0%, transparent 70%);
+            transform: translateY(-50%);
+        }
+
+        .about-section::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, rgba(0, 194, 199, 0.05) 0%, transparent 70%);
+        }
+
+        .about-main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 80px;
+            align-items: center;
+            margin-bottom: 80px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .about-text-content {
+            max-width: 600px;
+        }
+
+        .about-text-content h3 {
+            font-family: 'Manrope', sans-serif;
+            font-size: 40px;
+            margin-bottom: 24px;
+            color: var(--dark-color);
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+
+        .about-text-content p {
+            margin-bottom: 20px;
+            color: var(--medium-gray);
+            font-size: 17px;
+            line-height: 1.8;
+        }
+
+        /* 可视化图片布局 - 简洁现代的设计 */
+        .about-visual-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            grid-template-rows: repeat(2, 1fr);
+            gap: 20px;
+            height: 400px;
+        }
+
+        .visual-item {
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            position: relative;
+            background: var(--white);
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .visual-item:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-heavy);
+        }
+
+        .visual-item.large {
+            grid-column: span 2;
+            display: flex;
+            align-items: center;
+            padding: 30px;
+        }
+
+        .visual-item.small {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 25px;
+        }
+
+        .visual-icon {
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--gradient-primary);
+            border-radius: 14px;
+            color: white;
+            font-size: 24px;
+            margin-right: 20px;
+            flex-shrink: 0;
+        }
+
+        .visual-text h4 {
+            margin-bottom: 8px;
+            color: var(--dark-color);
+            font-weight: 700;
+            font-size: 18px;
+        }
+
+        .visual-text p {
+            color: var(--medium-gray);
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        /* 优化后的抽象图片设计 - 现代化科技风格 */
+        .visual-item.small.abstract {
+            background: linear-gradient(135deg, rgba(0, 102, 255, 0.05) 0%, rgba(0, 194, 199, 0.05) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .abstract-shape {
+            width: 180px;
+            height: 180px;
+            position: relative;
+            animation: rotate 20s infinite linear;
+        }
+
+        .abstract-shape::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 160px;
+            height: 160px;
+            background: radial-gradient(circle, rgba(0, 102, 255, 0.1) 0%, transparent 70%);
+            border-radius: 50%;
+        }
+
+        /* 核心形状 */
+        .shape-core {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: var(--primary-blue);
+            box-shadow: 
+                0 0 30px rgba(0, 102, 255, 0.4),
+                inset 0 0 20px rgba(255, 255, 255, 0.3);
+            z-index: 2;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 20px;
+        }
+
+        .shape-core i {
+            animation: pulse 2s infinite alternate;
+        }
+
+        /* 轨道环 */
+        .shape-orbit {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            border-radius: 50%;
+            border: 2px dashed rgba(0, 102, 255, 0.3);
+        }
+
+        .shape-orbit.orbit-1 {
+            width: 120px;
+            height: 120px;
+            transform: translate(-50%, -50%);
+            animation: orbit-rotate 25s infinite linear;
+        }
+
+        .shape-orbit.orbit-2 {
+            width: 160px;
+            height: 160px;
+            transform: translate(-50%, -50%);
+            animation: orbit-rotate 35s infinite linear reverse;
+        }
+
+        /* 轨道节点 */
+        .orbit-node {
+            position: absolute;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: var(--gradient-primary);
+            transform: translate(-50%, -50%);
+            box-shadow: 0 0 10px rgba(0, 102, 255, 0.5);
+        }
+
+        .orbit-node.node-1 {
+            top: 0;
+            left: 50%;
+            animation: node-glow 3s infinite alternate;
+        }
+
+        .orbit-node.node-2 {
+            top: 50%;
+            right: 0;
+            animation: node-glow 3s infinite alternate 0.5s;
+        }
+
+        .orbit-node.node-3 {
+            bottom: 0;
+            left: 50%;
+            animation: node-glow 3s infinite alternate 1s;
+        }
+
+        .orbit-node.node-4 {
+            top: 50%;
+            left: 0;
+            animation: node-glow 3s infinite alternate 1.5s;
+        }
+
+        /* 连接线 */
+        .connection-line {
+            position: absolute;
+            background: linear-gradient(90deg, transparent, var(--primary-blue), transparent);
+            height: 2px;
+            opacity: 0.5;
+            z-index: 1;
+        }
+
+        .connection-line.line-1 {
+            width: 80px;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(45deg);
+            animation: line-glow 4s infinite alternate;
+        }
+
+        .connection-line.line-2 {
+            width: 80px;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(-45deg);
+            animation: line-glow 4s infinite alternate 0.5s;
+        }
+
+        .connection-line.line-3 {
+            width: 80px;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(0deg);
+            animation: line-glow 4s infinite alternate 1s;
+        }
+
+        .connection-line.line-4 {
+            width: 80px;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(90deg);
+            animation: line-glow 4s infinite alternate 1.5s;
+        }
+
+        /* 浮动元素 */
+        .floating-dot {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background: var(--accent-teal);
+            border-radius: 50%;
+            opacity: 0.6;
+        }
+
+        .floating-dot.dot-1 {
+            top: 20%;
+            left: 20%;
+            animation: float-dot 8s infinite ease-in-out;
+        }
+
+        .floating-dot.dot-2 {
+            top: 30%;
+            right: 20%;
+            animation: float-dot 8s infinite ease-in-out 1s;
+        }
+
+        .floating-dot.dot-3 {
+            bottom: 30%;
+            left: 20%;
+            animation: float-dot 8s infinite ease-in-out 2s;
+        }
+
+        .floating-dot.dot-4 {
+            bottom: 20%;
+            right: 30%;
+            animation: float-dot 8s infinite ease-in-out 3s;
+        }
+
+        /* 六个子板块网格 - 严格统一尺寸 */
+        .about-features-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .feature-card {
+            background: var(--white);
+            padding: 35px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            border: 1px solid rgba(0, 0, 0, 0.03);
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            height: 100%;
+            min-height: 300px;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-10px);
+            box-shadow: var(--shadow-heavy);
+        }
+
+        .feature-icon {
+            width: 70px;
+            height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--gradient-primary);
+            border-radius: 18px;
+            color: white;
+            font-size: 28px;
+            margin-bottom: 25px;
+        }
+
+        .feature-card h4 {
+            margin-bottom: 15px;
+            color: var(--dark-color);
+            font-size: 22px;
+            font-weight: 700;
+            min-height: 60px;
+        }
+
+        .feature-card p {
+            font-size: 15px;
+            color: var(--medium-gray);
+            line-height: 1.6;
+            flex-grow: 1;
+        }
+
+        /* 服务内容 */
+        .services {
+            background: var(--light-gray);
+        }
+
+        .service-items {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 30px;
+        }
+
+        .service-item {
+            background: var(--white);
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid rgba(0, 0, 0, 0.03);
+        }
+
+        .service-item:hover {
+            transform: translateY(-15px);
+            box-shadow: var(--shadow-heavy);
+        }
+
+        .service-icon-container {
+            background: var(--gradient-primary);
+            height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 36px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .service-icon-container::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.1);
+            transform: rotate(30deg);
+        }
+
+        .service-content {
+            padding: 30px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .service-content h3 {
+            margin-bottom: 16px;
+            color: var(--dark-color);
+            font-weight: 700;
+            font-size: 20px;
+            font-family: 'Manrope', sans-serif;
+            min-height: 60px;
+        }
+
+        .service-content p {
+            margin-bottom: 20px;
+            color: var(--medium-gray);
+            flex-grow: 1;
+            font-size: 15px;
+            line-height: 1.6;
+        }
+
+        .service-features {
+            list-style: none;
+            margin-top: 15px;
+        }
+
+        .service-features li {
+            margin-bottom: 8px;
+            color: var(--medium-gray);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+        }
+
+        .service-features li i {
+            color: var(--primary-blue);
+            font-size: 12px;
+        }
+
+        /* 联系方式 */
+        .contact-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+        }
+
+        .contact-info {
+            background: var(--white);
+            padding: 40px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            border: 1px solid rgba(0, 0, 0, 0.03);
+        }
+
+        .contact-info h3 {
+            margin-bottom: 30px;
+            color: var(--dark-color);
+            font-size: 32px;
+            font-weight: 800;
+            font-family: 'Manrope', sans-serif;
+        }
+
+        .contact-details {
+            list-style: none;
+        }
+
+        .contact-details li {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 30px;
+        }
+
+        .contact-icon {
+            width: 56px;
+            height: 56px;
+            background: var(--light-gray);
+            color: var(--primary-blue);
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 20px;
+            flex-shrink: 0;
+            font-size: 22px;
+            border: 1px solid rgba(0, 0, 0, 0.03);
+        }
+
+        .contact-text h4 {
+            margin-bottom: 8px;
+            color: var(--dark-color);
+            font-weight: 700;
+            font-size: 18px;
+        }
+
+        .contact-text p {
+            color: var(--medium-gray);
+        }
+
+        .map-container {
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            height: 100%;
+            border: 1px solid rgba(0, 0, 0, 0.03);
+        }
+
+        #google-map {
+            width: 100%;
+            height: 500px;
+            border: none;
+        }
+
+        /* 页脚 */
+        footer {
+            background: var(--dark-color);
+            color: var(--white);
+            padding: 80px 0 30px;
+        }
+
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 50px;
+            margin-bottom: 50px;
+        }
+
+        .footer-logo {
+            font-size: 28px;
+            font-weight: 800;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-family: 'Manrope', sans-serif;
+        }
+
+        .footer-logo span {
+            color: var(--primary-blue);
+        }
+
+        .footer-about p {
+            color: #aaa;
+            margin-bottom: 30px;
+            line-height: 1.8;
+        }
+
+        .social-icons {
+            display: flex;
+            gap: 15px;
+        }
+
+        .social-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            text-decoration: none;
+            transition: var(--transition);
+        }
+
+        .social-icon:hover {
+            background: var(--primary-blue);
+            transform: translateY(-5px);
+        }
+
+        .footer-links h4,
+        .footer-newsletter h4 {
+            font-size: 18px;
+            margin-bottom: 25px;
+            position: relative;
+            padding-bottom: 10px;
+            font-family: 'Manrope', sans-serif;
+        }
+
+        .footer-links h4::after,
+        .footer-newsletter h4::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 40px;
+            height: 3px;
+            background: var(--primary-blue);
+        }
+
+        .footer-links ul {
+            list-style: none;
+        }
+
+        .footer-links li {
+            margin-bottom: 12px;
+        }
+
+        .footer-links a {
+            color: #aaa;
+            text-decoration: none;
+            transition: var(--transition);
+        }
+
+        .footer-links a:hover {
+            color: var(--primary-blue);
+            padding-left: 8px;
+        }
+
+        .footer-newsletter p {
+            color: #aaa;
+            margin-bottom: 25px;
+        }
+
+        .newsletter-form {
+            display: flex;
+        }
+
+        .newsletter-form input {
+            flex: 1;
+            padding: 15px 20px;
+            border: none;
+            border-radius: var(--border-radius) 0 0 var(--border-radius);
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .newsletter-form input::placeholder {
+            color: #aaa;
+        }
+
+        .newsletter-form button {
+            background: var(--gradient-primary);
+            color: white;
+            border: none;
+            padding: 0 25px;
+            border-radius: 0 var(--border-radius) var(--border-radius) 0;
+            cursor: pointer;
+            transition: var(--transition);
+            font-weight: 600;
+        }
+
+        .newsletter-form button:hover {
+            background: var(--dark-blue);
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding-top: 30px;
+            border-top: 1px solid #333;
+            color: #777;
+            font-size: 14px;
+        }
+
+        /* 新增动画关键帧 */
+        @keyframes rotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes orbit-rotate {
+            0% { transform: translate(-50%, -50%) rotate(0deg); }
+            100% { transform: translate(-50%, -50%) rotate(360deg); }
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 0.8; }
+            100% { transform: scale(1.2); opacity: 1; }
+        }
+
+        @keyframes node-glow {
+            0% { box-shadow: 0 0 10px rgba(0, 102, 255, 0.5); transform: translate(-50%, -50%) scale(1); }
+            100% { box-shadow: 0 0 20px rgba(0, 102, 255, 0.8); transform: translate(-50%, -50%) scale(1.2); }
+        }
+
+        @keyframes line-glow {
+            0% { opacity: 0.3; }
+            100% { opacity: 0.8; }
+        }
+
+        @keyframes float-dot {
+            0%, 100% { transform: translateY(0) translateX(0); }
+            25% { transform: translateY(-10px) translateX(10px); }
+            50% { transform: translateY(5px) translateX(-5px); }
+            75% { transform: translateY(-5px) translateX(15px); }
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 1200px) {
+            .service-items {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .hero h1 {
+                font-size: 48px;
+            }
+            
+            .section-title h2 {
+                font-size: 40px;
+            }
+            
+            .about-features-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 992px) {
+            .hero-content,
+            .about-main-content,
+            .contact-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .hero {
+                padding: 150px 0 80px;
+            }
+            
+            .hero h1 {
+                font-size: 42px;
+            }
+            
+            .section {
+                padding: 80px 0;
+            }
+            
+            .robot-container {
+                width: 350px;
+                height: 350px;
+            }
+            
+            .nav-container {
+                display: none;
+            }
+            
+            .language-switcher.desktop {
+                display: none;
+            }
+            
+            .language-switcher.mobile {
+                display: flex;
+                margin-right: 20px;
+            }
+            
+            .mobile-nav-container {
+                display: flex;
+                align-items: center;
+                gap: 20px;
+            }
+            
+            .mobile-menu-btn {
+                display: block;
+            }
+            
+            .service-items {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .about-features-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .nav-menu {
+                position: fixed;
+                top: 90px;
+                left: -100%;
+                flex-direction: column;
+                background-color: white;
+                width: 100%;
+                text-align: center;
+                transition: 0.3s;
+                box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+                padding: 30px 0;
+                gap: 0;
+            }
+
+            .nav-menu.active {
+                left: 0;
+            }
+
+            .nav-menu li {
+                margin: 15px 0;
+            }
+
+            .hero h1 {
+                font-size: 36px;
+            }
+            
+            .hero-stats {
+                flex-direction: column;
+                gap: 20px;
+            }
+            
+            .section-title h2 {
+                font-size: 32px;
+            }
+            
+            .service-items {
+                grid-template-columns: 1fr;
+            }
+            
+            .robot-container {
+                width: 300px;
+                height: 300px;
+            }
+            
+            .hero-buttons {
+                flex-direction: column;
+            }
+            
+            .about-features-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .about-visual-grid {
+                height: 300px;
+            }
+            
+            .feature-card {
+                min-height: 280px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .hero h1 {
+                font-size: 32px;
+            }
+            
+            .btn {
+                padding: 14px 28px;
+                width: 100%;
+            }
+            
+            .section-title h2 {
+                font-size: 28px;
+            }
+            
+            .contact-info {
+                padding: 30px 20px;
+            }
+            
+            .robot-container {
+                width: 280px;
+                height: 280px;
+            }
+            
+            .feature-card {
+                padding: 25px;
+                min-height: 250px;
+            }
+            
+            .about-visual-grid {
+                grid-template-columns: 1fr;
+                height: auto;
+            }
+            
+            .visual-item.large {
+                grid-column: span 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 头部导航 -->
+    <header>
+        <div class="container header-container">
+            <a href="#home" class="logo-container">
+                <div class="logo-symbol">N</div>
+                <div class="logo-text">
+                    <div class="logo-main">Nexus Robotics</div>
+                    <div class="logo-sub" data-en="Embodied AI Control" data-zh="具身AI控制">Embodied AI Control</div>
+                </div>
+            </a>
+            
+            <!-- 桌面端导航和语言切换 -->
+            <div class="nav-container">
+                <ul class="nav-menu" id="navMenu">
+                    <li><a href="#home" class="active" data-en="Home" data-zh="首页">Home</a></li>
+                    <li><a href="#about" data-en="About Us" data-zh="关于我们">About Us</a></li>
+                    <li><a href="#services" data-en="Services" data-zh="服务内容">Services</a></li>
+                    <li><a href="#contact" data-en="Contact" data-zh="联系我们">Contact</a></li>
+                </ul>
+                
+                <!-- 桌面端语言切换按钮 -->
+                <div class="language-switcher desktop">
+                    <button class="lang-btn active" id="enBtn">EN</button>
+                    <button class="lang-btn" id="zhBtn">中文</button>
+                </div>
+            </div>
+            
+            <!-- 移动端菜单和语言切换 -->
+            <div class="mobile-nav-container">
+                <div class="language-switcher mobile">
+                    <button class="lang-btn active" id="mobileEnBtn">EN</button>
+                    <button class="lang-btn" id="mobileZhBtn">中文</button>
+                </div>
+                <button class="mobile-menu-btn" id="mobileMenuBtn">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 英雄区域 -->
+    <section class="hero" id="home">
+        <div class="container hero-content">
+            <div class="hero-text">
+                <div class="hero-badge" data-en="Industry Leading Solutions" data-zh="行业领先解决方案">Industry Leading Solutions</div>
+                <h1><span data-en="Next-Generation" data-zh="下一代">Next-Generation</span> <span data-en="Embodied AI" data-zh="具身AI">Embodied AI</span> <span data-en="Control Algorithms" data-zh="控制算法">Control Algorithms</span></h1>
+                <p data-en="We pioneer advanced control algorithms that enable robots to intelligently perceive, reason, and interact with complex real-world environments. Our technology powers the next generation of autonomous systems across industries." data-zh="我们开创先进的控制算法，使机器人能够智能感知、推理并与复杂的现实世界环境交互。我们的技术为跨行业的下一代自主系统提供动力。">We pioneer advanced control algorithms that enable robots to intelligently perceive, reason, and interact with complex real-world environments. Our technology powers the next generation of autonomous systems across industries.</p>
+                
+                <div class="hero-highlights">
+                    <div class="highlight-item">
+                        <i class="fas fa-check highlight-icon"></i>
+                        <div class="highlight-text" data-en="Advanced perception systems for real-world environment understanding" data-zh="先进感知系统实现真实环境理解">Advanced perception systems for real-world environment understanding</div>
+                    </div>
+                    <div class="highlight-item">
+                        <i class="fas fa-check highlight-icon"></i>
+                        <div class="highlight-text" data-en="Adaptive control algorithms for dynamic and uncertain conditions" data-zh="自适应控制算法应对动态和不确定条件">Adaptive control algorithms for dynamic and uncertain conditions</div>
+                    </div>
+                    <div class="highlight-item">
+                        <i class="fas fa-check highlight-icon"></i>
+                        <div class="highlight-text" data-en="Human-robot collaboration systems for safe and efficient interaction" data-zh="人机协作系统实现安全高效交互">Human-robot collaboration systems for safe and efficient interaction</div>
+                    </div>
+                </div>
+                
+                <div class="hero-buttons">
+                    <a href="#contact" class="btn" data-en="Get in Touch" data-zh="联系我们"><i class="fas fa-envelope"></i> Get in Touch</a>
+                    <a href="#services" class="btn btn-outline" data-en="View Services" data-zh="查看服务"><i class="fas fa-rocket"></i> View Services</a>
+                </div>
+                <div class="hero-stats">
+                    <div class="stat-item">
+                        <div class="stat-number">50+</div>
+                        <div class="stat-label" data-en="Global Clients" data-zh="全球客户">Global Clients</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">120+</div>
+                        <div class="stat-label" data-en="Patents Filed" data-zh="专利申请">Patents Filed</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">15+</div>
+                        <div class="stat-label" data-en="Years Experience" data-zh="年经验">Years Experience</div>
+                    </div>
+                </div>
+            </div>
+            <div class="robot-visualization">
+                <div class="robot-container">
+                    <div class="floating-element">
+                        <i class="fas fa-brain"></i>
+                    </div>
+                    <div class="floating-element">
+                        <i class="fas fa-cogs"></i>
+                    </div>
+                    <div class="floating-element">
+                        <i class="fas fa-eye"></i>
+                    </div>
+                    <div class="floating-element">
+                        <i class="fas fa-microchip"></i>
+                    </div>
+                    <div class="robot-circle">
+                        <div class="robot-logo">
+                            <div class="robot-logo-circle">
+                                <div class="robot-logo-inner">
+                                    <!-- 新的简洁机器人图标 -->
+                                    <div class="minimal-robot">
+                                        <div class="head">
+                                            <div class="eye left"></div>
+                                            <div class="eye right"></div>
+                                        </div>
+                                        <div class="body"></div>
+                                        <div class="arm left"></div>
+                                        <div class="arm right"></div>
+                                        <div class="connection"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 关于我们 - 重新设计部分 -->
+    <section class="section about-section" id="about">
+        <div class="container">
+            <div class="section-title">
+                <h2 data-en="About Nexus Robotics" data-zh="关于Nexus Robotics">About Nexus Robotics</h2>
+                <p data-en="We are at the forefront of embodied AI research, developing control systems that bridge the gap between artificial intelligence and physical interaction." data-zh="我们处于具身AI研究的前沿，开发连接人工智能与物理交互之间鸿沟的控制系统。">We are at the forefront of embodied AI research, developing control systems that bridge the gap between artificial intelligence and physical interaction.</p>
+            </div>
+            
+            <!-- 主要内容和可视化布局 -->
+            <div class="about-main-content">
+                <div class="about-text-content">
+                    <h3 data-en="Pioneering Embodied Intelligence" data-zh="开创具身智能">Pioneering Embodied Intelligence</h3>
+                    <p data-en="Founded in 2010, Nexus Robotics has established itself as a global leader in embodied AI control algorithms. Our team of world-class researchers and engineers combines deep expertise in robotics, machine learning, and control theory to create algorithms that enable machines to interact intelligently with the physical world." data-zh="Nexus Robotics成立于2010年，已成为具身AI控制算法领域的全球领导者。我们拥有世界一流的研究人员和工程师团队，结合机器人技术、机器学习和控制理论的深厚专业知识，创造使机器能够智能地与物理世界交互的算法。">Founded in 2010, Nexus Robotics has established itself as a global leader in embodied AI control algorithms. Our team of world-class researchers and engineers combines deep expertise in robotics, machine learning, and control theory to create algorithms that enable machines to interact intelligently with the physical world.</p>
+                    <p data-en="Our journey began with a simple yet powerful vision: to create machines that don't just compute, but truly understand and interact with their environment. Over the past decade, we've pioneered breakthroughs in sensor fusion, adaptive control, and human-robot collaboration that are now industry standards." data-zh="我们的旅程始于一个简单而强大的愿景：创造不仅能计算，而且真正理解并与环境交互的机器。在过去的十年中，我们在传感器融合、自适应控制和人机协作方面取得了突破性进展，这些成果现已成为行业标准。">Our journey began with a simple yet powerful vision: to create machines that don't just compute, but truly understand and interact with their environment. Over the past decade, we've pioneered breakthroughs in sensor fusion, adaptive control, and human-robot collaboration that are now industry standards.</p>
+                    <p data-en="Our solutions are deployed in manufacturing facilities, research institutions, and commercial applications worldwide, pushing the boundaries of what autonomous systems can achieve. From precision manufacturing to healthcare assistance, our technology enables robots to work alongside humans safely and efficiently." data-zh="我们的解决方案部署在全球的制造设施、研究机构和商业应用中，推动自主系统能够实现的可能性边界。从精密制造到医疗辅助，我们的技术使机器人能够安全高效地与人类一起工作。">Our solutions are deployed in manufacturing facilities, research institutions, and commercial applications worldwide, pushing the boundaries of what autonomous systems can achieve. From precision manufacturing to healthcare assistance, our technology enables robots to work alongside humans safely and efficiently.</p>
+                </div>
+                
+                <!-- 可视化图片布局 -->
+                <div class="about-visual-grid">
+                    <div class="visual-item large">
+                        <div class="visual-icon">
+                            <i class="fas fa-robot"></i>
+                        </div>
+                        <div class="visual-text">
+                            <h4 data-en="Intelligent Robotics" data-zh="智能机器人">Intelligent Robotics</h4>
+                            <p data-en="Our algorithms enable robots to understand and adapt to complex environments in real-time, making autonomous decisions based on multimodal sensory input." data-zh="我们的算法使机器人能够实时理解和适应复杂环境，基于多模态感官输入做出自主决策。">Our algorithms enable robots to understand and adapt to complex environments in real-time, making autonomous decisions based on multimodal sensory input.</p>
+                        </div>
+                    </div>
+                    
+                    <!-- 优化后的抽象图片设计 -->
+                    <div class="visual-item small abstract">
+                        <div class="abstract-shape">
+                            <!-- 轨道环 -->
+                            <div class="shape-orbit orbit-1"></div>
+                            <div class="shape-orbit orbit-2"></div>
+                            
+                            <!-- 核心形状 -->
+                            <div class="shape-core">
+                                <i class="fas fa-robot"></i>
+                            </div>
+                            
+                            <!-- 轨道节点 -->
+                            <div class="orbit-node node-1"></div>
+                            <div class="orbit-node node-2"></div>
+                            <div class="orbit-node node-3"></div>
+                            <div class="orbit-node node-4"></div>
+                            
+                            <!-- 连接线 -->
+                            <div class="connection-line line-1"></div>
+                            <div class="connection-line line-2"></div>
+                            <div class="connection-line line-3"></div>
+                            <div class="connection-line line-4"></div>
+                            
+                            <!-- 浮动点 -->
+                            <div class="floating-dot dot-1"></div>
+                            <div class="floating-dot dot-2"></div>
+                            <div class="floating-dot dot-3"></div>
+                            <div class="floating-dot dot-4"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="visual-item small">
+                        <div class="visual-icon">
+                            <i class="fas fa-network-wired"></i>
+                        </div>
+                        <div class="visual-text">
+                            <h4 data-en="Neural Networks" data-zh="神经网络">Neural Networks</h4>
+                            <p data-en="Advanced neural architectures for real-time perception and decision-making." data-zh="用于实时感知和决策的先进神经架构。">Advanced neural architectures for real-time perception and decision-making.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 六个统一大小的子板块 -->
+            <div class="about-features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-brain"></i>
+                    </div>
+                    <h4 data-en="Research Leadership" data-zh="研究领导力">Research Leadership</h4>
+                    <p data-en="Our team includes 15 PhDs with 200+ publications in top robotics and AI conferences. We continuously push the boundaries of embodied intelligence through fundamental research and innovative applications." data-zh="我们的团队包括15名博士，在顶级机器人和AI会议上发表了200多篇论文。我们通过基础研究和创新应用不断推动具身智能的边界。">Our team includes 15 PhDs with 200+ publications in top robotics and AI conferences. We continuously push the boundaries of embodied intelligence through fundamental research and innovative applications.</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-handshake"></i>
+                    </div>
+                    <h4 data-en="Industry Partnerships" data-zh="行业合作伙伴">Industry Partnerships</h4>
+                    <p data-en="Collaborating with Fortune 500 companies and leading robotics manufacturers worldwide. Our partnerships span across automotive, aerospace, healthcare, and logistics sectors." data-zh="与财富500强公司和全球领先的机器人制造商合作。我们的合作伙伴关系涵盖汽车、航空航天、医疗保健和物流领域。">Collaborating with Fortune 500 companies and leading robotics manufacturers worldwide. Our partnerships span across automotive, aerospace, healthcare, and logistics sectors.</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-route"></i>
+                    </div>
+                    <h4 data-en="Motion Planning" data-zh="运动规划">Motion Planning</h4>
+                    <p data-en="Advanced algorithms for safe, efficient navigation in dynamic environments. Our motion planning systems enable robots to avoid obstacles, optimize trajectories, and adapt to changing conditions in real-time." data-zh="在动态环境中安全高效导航的先进算法。我们的运动规划系统使机器人能够避开障碍物、优化轨迹并实时适应变化的条件。">Advanced algorithms for safe, efficient navigation in dynamic environments. Our motion planning systems enable robots to avoid obstacles, optimize trajectories, and adapt to changing conditions in real-time.</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-eye"></i>
+                    </div>
+                    <h4 data-en="Perception Systems" data-zh="感知系统">Perception Systems</h4>
+                    <p data-en="Multi-sensor fusion for comprehensive environment understanding. Our perception systems integrate vision, LiDAR, and tactile sensors to create rich 3D representations of the world." data-zh="多传感器融合，实现全面的环境理解。我们的感知系统集成了视觉、激光雷达和触觉传感器，以创建丰富的3D世界表示。">Multi-sensor fusion for comprehensive environment understanding. Our perception systems integrate vision, LiDAR, and tactile sensors to create rich 3D representations of the world.</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-cogs"></i>
+                    </div>
+                    <h4 data-en="Adaptive Control" data-zh="自适应控制">Adaptive Control</h4>
+                    <p data-en="Real-time adjustment to changing conditions and uncertainties. Our adaptive control algorithms enable robots to maintain precision and stability even when facing unexpected disturbances." data-zh="实时调整以适应变化的条件和不确定性。我们的自适应控制算法使机器人即使在面对意外干扰时也能保持精度和稳定性。">Real-time adjustment to changing conditions and uncertainties. Our adaptive control algorithms enable robots to maintain precision and stability even when facing unexpected disturbances.</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-hands-helping"></i>
+                    </div>
+                    <h4 data-en="Human-Robot Collaboration" data-zh="人机协作">Human-Robot Collaboration</h4>
+                    <p data-en="Safe and intuitive interaction between humans and robotic systems. Our collaboration frameworks ensure that robots can work alongside humans while maintaining safety and efficiency." data-zh="人与机器人系统之间安全直观的交互。我们的协作框架确保机器人能够在保持安全和效率的同时与人类一起工作。">Safe and intuitive interaction between humans and robotic systems. Our collaboration frameworks ensure that robots can work alongside humans while maintaining safety and efficiency.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 服务内容 -->
+    <section class="section services" id="services">
+        <div class="container">
+            <div class="section-title">
+                <h2 data-en="Our Core Services" data-zh="核心服务">Our Core Services</h2>
+                <p data-en="We provide comprehensive embodied AI control solutions tailored to diverse industry needs." data-zh="我们提供全面的具身AI控制解决方案，适应不同的行业需求。">We provide comprehensive embodied AI control solutions tailored to diverse industry needs.</p>
+            </div>
+            
+            <div class="service-items">
+                <div class="service-item">
+                    <div class="service-icon-container">
+                        <i class="fas fa-industry"></i>
+                    </div>
+                    <div class="service-content">
+                        <h3 data-en="Industrial Automation" data-zh="工业自动化">Industrial Automation</h3>
+                        <p data-en="Advanced control algorithms for manufacturing robots, enabling precision assembly, quality inspection, and adaptive manufacturing processes." data-zh="用于制造机器人的先进控制算法，实现精密装配、质量检测和自适应制造流程。">Advanced control algorithms for manufacturing robots, enabling precision assembly, quality inspection, and adaptive manufacturing processes.</p>
+                        <ul class="service-features">
+                            <li><i class="fas fa-check-circle"></i> <span data-en="Precision motion control" data-zh="精密运动控制">Precision motion control</span></li>
+                            <li><i class="fas fa-check-circle"></i> <span data-en="Multi-robot coordination" data-zh="多机器人协调">Multi-robot coordination</span></li>
+                            <li><i class="fas fa-check-circle"></i> <span data-en="Real-time quality monitoring" data-zh="实时质量监控">Real-time quality monitoring</span></li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="service-item">
+                    <div class="service-icon-container">
+                        <i class="fas fa-ambulance"></i>
+                    </div>
+                    <div class="service-content">
+                        <h3 data-en="Healthcare Robotics" data-zh="医疗机器人">Healthcare Robotics</h3>
+                        <p data-en="Control systems for surgical robots, rehabilitation devices, and patient care assistants with safety-certified algorithms." data-zh="用于手术机器人、康复设备和患者护理助手的控制系统，采用安全认证算法。">Control systems for surgical robots, rehabilitation devices, and patient care assistants with safety-certified algorithms.</p>
+                        <ul class="service-features">
+                            <li><i class="fas fa-check-circle"></i> <span data-en="Haptic feedback integration" data-zh="触觉反馈集成">Haptic feedback integration</span></li>
+                            <li><i class="fas fa-check-circle"></i> <span data-en="Safety-critical control" data-zh="安全关键控制">Safety-critical control</span></li>
+                            <li><i class="fas fa-check-circle"></i> <span data-en="Human-robot collaboration" data-zh="人机协作">Human-robot collaboration</span></li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="service-item">
+                    <div class="service-icon-container">
+                        <i class="fas fa-truck"></i>
+                    </div>
+                    <div class="service-content">
+                        <h3 data-en="Autonomous Logistics" data-zh="自主物流">Autonomous Logistics</h3>
+                        <p data-en="Intelligent navigation and manipulation algorithms for warehouse robots, delivery drones, and autonomous vehicles." data-zh="用于仓库机器人、送货无人机和自动驾驶车辆的智能导航和操作算法。">Intelligent navigation and manipulation algorithms for warehouse robots, delivery drones, and autonomous vehicles.</p>
+                        <ul class="service-features">
+                            <li><i class="fas fa-check-circle"></i> <span data-en="Dynamic path planning" data-zh="动态路径规划">Dynamic path planning</span></li>
+                            <li><i class="fas fa-check-circle"></i> <span data-en="Fleet optimization" data-zh="车队优化">Fleet optimization</span></li>
+                            <li><i class="fas fa-check-circle"></i> <span data-en="Obstacle avoidance" data-zh="避障">Obstacle avoidance</span></li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="service-item">
+                    <div class="service-icon-container">
+                        <i class="fas fa-home"></i>
+                    </div>
+                    <div class="service-content">
+                        <h3 data-en="Service & Social Robots" data-zh="服务与社交机器人">Service & Social Robots</h3>
+                        <p data-en="Algorithms for natural human-robot interaction, emotional intelligence, and context-aware behavior in service applications." data-zh="用于自然人机交互、情感智能和服务应用中上下文感知行为的算法。">Algorithms for natural human-robot interaction, emotional intelligence, and context-aware behavior in service applications.</p>
+                        <ul class="service-features">
+                            <li><i class="fas fa-check-circle"></i> <span data-en="Natural language processing" data-zh="自然语言处理">Natural language processing</span></li>
+                            <li><i class="fas fa-check-circle"></i> <span data-en="Emotion recognition" data-zh="情绪识别">Emotion recognition</span></li>
+                            <li><i class="fas fa-check-circle"></i> <span data-en="Social navigation" data-zh="社交导航">Social navigation</span></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 联系方式 -->
+    <section class="section" id="contact">
+        <div class="container">
+            <div class="section-title">
+                <h2 data-en="Contact Us" data-zh="联系我们">Contact Us</h2>
+                <p data-en="Get in touch to discuss how our embodied AI control algorithms can transform your robotic systems." data-zh="联系我们，讨论我们的具身AI控制算法如何改变您的机器人系统。">Get in touch to discuss how our embodied AI control algorithms can transform your robotic systems.</p>
+            </div>
+            
+            <div class="contact-content">
+                <div class="contact-info">
+                    <h3 data-en="Get in Touch" data-zh="取得联系">Get in Touch</h3>
+                    <ul class="contact-details">
+                        <li>
+                            <div class="contact-icon">
+                                <i class="fas fa-map-marker-alt"></i>
+                            </div>
+                            <div class="contact-text">
+                                <h4 data-en="Company Address" data-zh="公司地址">Company Address</h4>
+                                <p>587 Wescoat Ct, Mountain View, CA 94043, USA</p>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="contact-icon">
+                                <i class="fas fa-phone"></i>
+                            </div>
+                            <div class="contact-text">
+                                <h4 data-en="Contact Number" data-zh="联系电话">Contact Number</h4>
+                                <p>+1 (650) 965-1785</p>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="contact-icon">
+                                <i class="fas fa-envelope"></i>
+                            </div>
+                            <div class="contact-text">
+                                <h4 data-en="Email Address" data-zh="电子邮箱">Email Address</h4>
+                                <p>Ericzl.ofcl@gmail.com</p>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="contact-icon">
+                                <i class="fas fa-clock"></i>
+                            </div>
+                            <div class="contact-text">
+                                <h4 data-en="Business Hours" data-zh="营业时间">Business Hours</h4>
+                                <p data-en="Monday - Friday: 9:00 AM - 6:00 PM PST" data-zh="周一至周五：上午9:00 - 下午6:00（太平洋标准时间）">Monday - Friday: 9:00 AM - 6:00 PM PST</p>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+                
+                <div class="map-container">
+                    <!-- Google Maps嵌入 -->
+                    <iframe 
+                        id="google-map"
+                        src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3168.4887089162477!2d-122.08384768469213!3d37.41899997982511!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x808fb7495bec0189%3A0x7c17d5a16a4e2d3c!2s587%20Wescoat%20Ct%2C%20Mountain%20View%2C%20CA%2094043%2C%20USA!5e0!3m2!1sen!2s!4v1617228740254!5m2!1sen!2s"
+                        allowfullscreen="" 
+                        loading="lazy"
+                        referrerpolicy="no-referrer-when-downgrade">
+                    </iframe>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 页脚 -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-about">
+                    <div class="footer-logo">
+                        <i class="fas fa-robot"></i>
+                        <span>Nexus Robotics</span>
+                    </div>
+                    <p data-en="Pioneering the future of embodied intelligence through advanced control algorithms that enable seamless interaction between machines and the physical world." data-zh="通过先进的控制算法开创具身智能的未来，实现机器与物理世界的无缝交互。">Pioneering the future of embodied intelligence through advanced control algorithms that enable seamless interaction between machines and the physical world.</p>
+                    <div class="social-icons">
+                        <a href="#" class="social-icon"><i class="fab fa-linkedin-in"></i></a>
+                        <a href="#" class="social-icon"><i class="fab fa-twitter"></i></a>
+                        <a href="#" class="social-icon"><i class="fab fa-youtube"></i></a>
+                        <a href="#" class="social-icon"><i class="fab fa-github"></i></a>
+                    </div>
+                </div>
+                
+                <div class="footer-links">
+                    <h4 data-en="Quick Links" data-zh="快速链接">Quick Links</h4>
+                    <ul>
+                        <li><a href="#home" data-en="Home" data-zh="首页">Home</a></li>
+                        <li><a href="#about" data-en="About Us" data-zh="关于我们">About Us</a></li>
+                        <li><a href="#services" data-en="Services" data-zh="服务内容">Services</a></li>
+                        <li><a href="#contact" data-en="Contact" data-zh="联系我们">Contact</a></li>
+                        <li><a href="#" data-en="Careers" data-zh="招聘">Careers</a></li>
+                        <li><a href="#" data-en="Research" data-zh="研究">Research</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-newsletter">
+                    <h4 data-en="Stay Updated" data-zh="保持更新">Stay Updated</h4>
+                    <p data-en="Subscribe to our newsletter for the latest advancements in embodied AI and robotics." data-zh="订阅我们的新闻通讯，获取具身AI和机器人技术的最新进展。">Subscribe to our newsletter for the latest advancements in embodied AI and robotics.</p>
+                    <form class="newsletter-form">
+                        <input type="email" placeholder="Your email address" required data-en-placeholder="Your email address" data-zh-placeholder="您的邮箱地址">
+                        <button type="submit" data-en="Subscribe" data-zh="订阅">Subscribe</button>
+                    </form>
+                </div>
+            </div>
+            
+            <div class="footer-bottom">
+                <p>&copy; 2023 Nexus Robotics. All Rights Reserved. | 587 Wescoat Ct, Mountain View, CA 94043 | +1 (650) 965-1785</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // 语言切换功能
+        const enBtn = document.getElementById('enBtn');
+        const zhBtn = document.getElementById('zhBtn');
+        const mobileEnBtn = document.getElementById('mobileEnBtn');
+        const mobileZhBtn = document.getElementById('mobileZhBtn');
+        const body = document.body;
+        
+        function switchLanguage(lang) {
+            // 更新按钮状态
+            enBtn.classList.toggle('active', lang === 'en');
+            zhBtn.classList.toggle('active', lang === 'zh');
+            mobileEnBtn.classList.toggle('active', lang === 'en');
+            mobileZhBtn.classList.toggle('active', lang === 'zh');
+            
+            // 更新body类
+            body.classList.toggle('chinese', lang === 'zh');
+            
+            // 更新所有有data-en和data-zh属性的元素
+            document.querySelectorAll('[data-en]').forEach(element => {
+                if (lang === 'en') {
+                    element.textContent = element.getAttribute('data-en');
+                } else {
+                    element.textContent = element.getAttribute('data-zh');
+                }
+            });
+            
+            // 更新占位符文本
+            document.querySelectorAll('input[placeholder]').forEach(input => {
+                const enPlaceholder = input.getAttribute('data-en-placeholder');
+                const zhPlaceholder = input.getAttribute('data-zh-placeholder');
+                
+                if (enPlaceholder && zhPlaceholder) {
+                    input.placeholder = lang === 'en' ? enPlaceholder : zhPlaceholder;
+                }
+            });
+            
+            // 保存语言偏好到localStorage
+            localStorage.setItem('preferredLanguage', lang);
+        }
+        
+        enBtn.addEventListener('click', () => switchLanguage('en'));
+        zhBtn.addEventListener('click', () => switchLanguage('zh'));
+        mobileEnBtn.addEventListener('click', () => switchLanguage('en'));
+        mobileZhBtn.addEventListener('click', () => switchLanguage('zh'));
+        
+        // 页面加载时检查语言偏好
+        const preferredLanguage = localStorage.getItem('preferredLanguage') || 'en';
+        switchLanguage(preferredLanguage);
+        
+        // 移动端菜单切换
+        const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+        const navMenu = document.getElementById('navMenu');
+        
+        mobileMenuBtn.addEventListener('click', () => {
+            navMenu.classList.toggle('active');
+            mobileMenuBtn.innerHTML = navMenu.classList.contains('active') 
+                ? '<i class="fas fa-times"></i>' 
+                : '<i class="fas fa-bars"></i>';
+        });
+        
+        // 点击导航链接后关闭移动菜单
+        document.querySelectorAll('.nav-menu a').forEach(link => {
+            link.addEventListener('click', () => {
+                navMenu.classList.remove('active');
+                mobileMenuBtn.innerHTML = '<i class="fas fa-bars"></i>';
+                
+                // 更新活动导航项
+                document.querySelectorAll('.nav-menu a').forEach(item => {
+                    item.classList.remove('active');
+                });
+                link.classList.add('active');
+            });
+        });
+        
+        // 平滑滚动到锚点
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                const targetId = this.getAttribute('href');
+                if(targetId === '#') return;
+                
+                const targetElement = document.querySelector(targetId);
+                if(targetElement) {
+                    e.preventDefault();
+                    window.scrollTo({
+                        top: targetElement.offsetTop - 100,
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
+        
+        // 滚动时高亮当前导航项和头部阴影
+        window.addEventListener('scroll', () => {
+            const header = document.querySelector('header');
+            const sections = document.querySelectorAll('section');
+            const navLinks = document.querySelectorAll('.nav-menu a');
+            
+            // 头部阴影效果
+            if (window.scrollY > 50) {
+                header.style.boxShadow = '0 5px 20px rgba(0, 0, 0, 0.1)';
+                header.style.backdropFilter = 'blur(20px)';
+            } else {
+                header.style.boxShadow = '0 4px 30px rgba(0, 0, 0, 0.05)';
+                header.style.backdropFilter = 'blur(20px)';
+            }
+            
+            // 高亮当前导航项
+            let currentSectionId = '';
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop - 150;
+                const sectionHeight = section.clientHeight;
+                
+                if(window.scrollY >= sectionTop && window.scrollY < sectionTop + sectionHeight) {
+                    currentSectionId = '#' + section.getAttribute('id');
+                }
+            });
+            
+            navLinks.forEach(link => {
+                link.classList.remove('active');
+                if(link.getAttribute('href') === currentSectionId) {
+                    link.classList.add('active');
+                }
+            });
+        });
+        
+        // 页面加载动画
+        window.addEventListener('load', () => {
+            document.body.style.opacity = '0';
+            document.body.style.transition = 'opacity 0.5s ease';
+            
+            setTimeout(() => {
+                document.body.style.opacity = '1';
+            }, 100);
+            
+            // 浮动元素动画
+            const floatingElements = document.querySelectorAll('.floating-element');
+            floatingElements.forEach((el, index) => {
+                el.style.animationDelay = `${index * 0.5}s`;
+            });
+        });
+    </script>
+</body>
+</html>
